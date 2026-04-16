@@ -91,13 +91,79 @@ case Bagdock.Operator.get_facility(client, "fac_nonexistent") do
 end
 ```
 
+## Authentication
+
+The SDK supports three authentication modes: API keys, OAuth access tokens, and OAuth2 client credentials.
+
+### API key
+
+```elixir
+client = Bagdock.client(api_key: "sk_live_...")
+```
+
+### OAuth access token
+
+```elixir
+client = Bagdock.client(access_token: "eyJhbGciOiJSUzI1NiIs...")
+```
+
+### Client credentials
+
+```elixir
+client = Bagdock.client(
+  client_id: "oac_your_client_id",
+  client_secret: "bdok_secret_your_secret",
+  scopes: ["facilities:read", "contacts:read"]
+)
+```
+
+### OAuth2 helpers
+
+Use `Bagdock.OAuth` for authorization code (PKCE), token exchange, and device flow. For external integrations, Bagdock **connect webviews** open OAuth for access control, security, and insurance without you reimplementing the full redirect flow—use these helpers when your app drives the OAuth dance directly (for example, server-side or native clients).
+
+```elixir
+alias Bagdock.OAuth
+
+pkce = OAuth.generate_pkce()
+url = OAuth.build_authorize_url(
+  client_id: "oac_...",
+  redirect_uri: "https://your-app.com/callback",
+  code_challenge: pkce.code_challenge,
+  scope: "openid contacts:read"
+)
+
+{:ok, tokens} = OAuth.exchange_code(
+  client_id: "oac_...",
+  code: code,
+  redirect_uri: "https://your-app.com/callback",
+  code_verifier: pkce.code_verifier
+)
+
+{:ok, device} = OAuth.device_authorize(client_id: "bagdock-cli", scope: "developer:read")
+IO.puts("Open #{Map.get(device, "verification_uri")} and enter: #{Map.get(device, "user_code")}")
+{:ok, device_tokens} = OAuth.poll_device_token(client_id: "bagdock-cli", device_code: device["device_code"])
+```
+
 ## Configuration
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `api_key` | `String.t()` | — | **Required.** Your Bagdock API key |
+| `api_key` | `String.t()` | — | Bagdock API key (API key auth) |
+| `access_token` | `String.t()` | — | OAuth access token |
+| `client_id` | `String.t()` | — | OAuth2 client ID (use with `client_secret` and `scopes`) |
+| `client_secret` | `String.t()` | — | OAuth2 client secret |
+| `scopes` | `list(String.t())` | — | OAuth2 scopes for client credentials |
 | `base_url` | `String.t()` | `https://api.bagdock.com/api/v1` | API base URL |
 | `timeout` | `integer()` | `30_000` | Request timeout in ms |
+
+Provide one authentication method: `api_key`, `access_token`, or client credentials (`client_id`, `client_secret`, `scopes`).
+
+## Documentation
+
+- [Full documentation](https://bagdock.com/docs)
+- [Elixir SDK quickstart](https://bagdock.com/docs/sdks/elixir)
+- [API reference](https://bagdock.com/docs/api)
+- [OAuth2 / OIDC guide](https://bagdock.com/docs/auth/oauth2)
 
 ## License
 
