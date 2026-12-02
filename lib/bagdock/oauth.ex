@@ -150,7 +150,7 @@ defmodule Bagdock.OAuth do
     case Req.post(url, form: data) do
       {:ok, %Req.Response{status: status, body: body}} when status < 400 ->
         {:ok, body}
-      {:ok, %Req.Response{status: status, body: body}} ->
+      {:ok, %Req.Response{body: body}} ->
         {:error, body}
       {:error, reason} ->
         {:error, %{"error" => "network_error", "error_description" => inspect(reason)}}
