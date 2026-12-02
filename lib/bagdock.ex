@@ -44,7 +44,7 @@ defmodule Bagdock do
         headers: [
           {"authorization", "Bearer #{initial_token}"},
           {"content-type", "application/json"},
-          {"user-agent", "bagdock-elixir/0.1.0"}
+          {"user-agent", "bagdock-elixir/0.2.0"}
         ],
         receive_timeout: timeout,
         retry: :transient,
